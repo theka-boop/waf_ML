@@ -25,7 +25,7 @@ tfidf = joblib.load('tfidf_vectorizer_v6.pkl')
 # konservatif untuk memisahkan prediksi yang sangat yakin (BLOCK)
 # dari yang agak ragu (WARNING).
 BLOCK_THRESHOLD = 80.0
-WARNING_THRESHOLD = 60.0
+WARNING_THRESHOLD = 40.0
 
 # =========================================================
 # PREPROCESSING
