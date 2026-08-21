@@ -15,17 +15,15 @@ tfidf = joblib.load('tfidf_vectorizer_v6.pkl')
 # =========================================================
 # AMBANG BATAS CONFIDENCE (SKPL-F-06)
 # =========================================================
-# >= BLOCK_THRESHOLD           -> BLOCK (tolak & catat log + blokir IP)
-# WARNING_THRESHOLD - BLOCK    -> WARNING (catat log saja, TIDAK diblokir)
-# < WARNING_THRESHOLD          -> ALLOW (dianggap aman meski label bukan normal)
+# >= BLOCK_THRESHOLD -> BLOCK
+# < BLOCK_THRESHOLD  -> WARNING
 #
-# Catatan: ambang ini bisa disesuaikan berdasarkan hasil observasi
-# distribusi confidence pada data uji (lihat classification report
-# di Bab IV). Nilai awal 80% dan 60% dipilih sebagai titik awal yang
-# konservatif untuk memisahkan prediksi yang sangat yakin (BLOCK)
-# dari yang agak ragu (WARNING).
-BLOCK_THRESHOLD = 80.0
-WARNING_THRESHOLD = 40.0
+# Label normal -> ALLOW
+#
+# Nilai threshold 40% digunakan sebagai batas keputusan:
+# - Confidence >= 40% pada label serangan -> BLOCK
+# - Confidence < 40% pada label serangan -> WARNING
+BLOCK_THRESHOLD = 50.0
 
 # =========================================================
 # PREPROCESSING
@@ -90,23 +88,19 @@ def predict():
 
         # =========================================
         # DECISION (SKPL-F-06)
-        # Kombinasi label DAN confidence score menentukan status:
-        #   - label normal            -> selalu ALLOW
-        #   - label serangan, conf tinggi (>= BLOCK_THRESHOLD)   -> BLOCK
-        #   - label serangan, conf menengah (>= WARNING_THRESHOLD) -> WARNING
-        #   - label serangan, conf rendah (< WARNING_THRESHOLD)  -> ALLOW
-        #     (dianggap terlalu tidak yakin untuk ditindak, tapi
-        #      tetap layak diketahui -> dicatat sebagai info di log
-        #      oleh caller jika diperlukan)
+        #
+        # Kombinasi label dan confidence menentukan status:
+        #
+        # - label normal -> ALLOW
+        # - label serangan dengan confidence >= 40% -> BLOCK
+        # - label serangan dengan confidence < 40% -> WARNING
         # =========================================
         if prediction == "normal":
             status = "ALLOW"
         elif confidence >= BLOCK_THRESHOLD:
             status = "BLOCK"
-        elif confidence >= WARNING_THRESHOLD:
-            status = "WARNING"
         else:
-            status = "ALLOW"
+            status = "WARNING"
 
         print("\nSTATUS:")
         print(status)
@@ -133,3 +127,5 @@ def predict():
 # =========================================================
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
+
+confidence serangan di bawah 50 puluh di kasih warning
